@@ -5,12 +5,11 @@ import threading
 from unittest import mock
 
 import pymupdf
+import extract_metadata as em
 import pytest
 
-import analyze
-import discover
 import extract_metadata as cli
-from fetch import FetchError
+from extract_metadata import FetchError
 from test_extract import make_pdf
 
 
@@ -54,7 +53,7 @@ def site(tmp_path, monkeypatch):
 
 
 def test_a_dead_link_is_resolved_through_the_companys_site(site):
-    result = analyze.process(f"{site}/getmedia/1234/Sustainability_Report_2024_web.pdf")
+    result = em.process(f"{site}/getmedia/1234/Sustainability_Report_2024_web.pdf")
     assert result["source"]["resolvedUrl"] == f"{site}/files/Sustainability-Report-2024-final.pdf"
     assert result["source"]["requestedUrl"].endswith("Sustainability_Report_2024_web.pdf")
     assert result["document"]["reportingYear"] == 2024
@@ -69,56 +68,56 @@ def test_the_entry_records_both_addresses_and_says_so_in_the_notes(site):
 
 
 def test_the_right_year_is_chosen_and_other_documents_are_not(site):
-    found = discover.find_candidates(f"{site}/x/Sustainability_Report_2024.pdf")
+    found = em.find_candidates(f"{site}/x/Sustainability_Report_2024.pdf")
     assert found[0][1].endswith("Sustainability-Report-2024-final.pdf")
     assert not any("Supplier-Code" in url or "2022" in url for _, url, _ in found)
-    found22 = discover.find_candidates(f"{site}/x/Sustainability_Report_2022.pdf")
+    found22 = em.find_candidates(f"{site}/x/Sustainability_Report_2022.pdf")
     assert found22[0][1].endswith("Sustainability-Report-2022.pdf")
 
 
 def test_a_pdf_for_the_wrong_year_or_topic_is_never_accepted(tmp_path):
     hint = {"year": 2024, "tokens": set()}
-    assert discover.looks_like_the_report(pdf(tmp_path / "a.pdf", "Sustainability Report", "2024"), hint)
-    assert not discover.looks_like_the_report(pdf(tmp_path / "b.pdf", "Sustainability Report", "2019"), hint)
-    assert not discover.looks_like_the_report(pdf(tmp_path / "c.pdf", "Quarterly results", "2024"), hint)
+    assert em.looks_like_the_report(pdf(tmp_path / "a.pdf", "Sustainability Report", "2024"), hint)
+    assert not em.looks_like_the_report(pdf(tmp_path / "b.pdf", "Sustainability Report", "2019"), hint)
+    assert not em.looks_like_the_report(pdf(tmp_path / "c.pdf", "Quarterly results", "2024"), hint)
 
 
 def test_nothing_on_the_site_gives_an_honest_message(site):
     with pytest.raises(FetchError) as error:
-        analyze.process(f"{site}/getmedia/9/Environmental_Report_2031.pdf")
+        em.process(f"{site}/getmedia/9/Environmental_Report_2031.pdf")
     assert "no matching report was found" in str(error.value) or "did not match" in str(error.value)
 
 
 def test_a_report_found_but_blocked_is_not_called_unavailable(site):
-    real = discover.download
+    real = em.download
 
     def blocked(url, dest):
         if "2024-final" in url:
             raise FetchError("The server answered HTTP 403.", 502)
         return real(url, dest)
 
-    with mock.patch("discover.download", blocked), mock.patch("analyze.discover_report", functools.partial(discover.discover_report, fetch_pdf=blocked)):
+    with mock.patch("extract_metadata.download", blocked), mock.patch("extract_metadata.discover_report", functools.partial(em.discover_report, fetch_pdf=blocked)):
         with pytest.raises(FetchError) as error:
-            analyze.process(f"{site}/getmedia/1/Sustainability_Report_2024.pdf")
+            em.process(f"{site}/getmedia/1/Sustainability_Report_2024.pdf")
     assert error.value.status == 403 and "refuses automated downloads" in str(error.value) and "Sustainability-Report-2024-final.pdf" in str(error.value)
 
 
 def test_discovery_can_be_switched_off(site):
     with pytest.raises(FetchError):
-        analyze.process(f"{site}/getmedia/1/Sustainability_Report_2024.pdf", discover=False)
+        em.process(f"{site}/getmedia/1/Sustainability_Report_2024.pdf", discover=False)
 
 
 def test_start_pages_and_registrable_domains():
-    assert discover.registrable_domain("cdn.arcelormittal.com") == "arcelormittal.com"
-    assert discover.registrable_domain("castings.plc.uk") == "castings.plc.uk"
-    assert discover.registrable_domain("www.example.co.uk") == "example.co.uk"
-    pages = discover.start_pages("https://cdn.arcelormittal.com/media/x/report.pdf")
+    assert em.registrable_domain("cdn.arcelormittal.com") == "arcelormittal.com"
+    assert em.registrable_domain("castings.plc.uk") == "castings.plc.uk"
+    assert em.registrable_domain("www.example.co.uk") == "example.co.uk"
+    pages = em.start_pages("https://cdn.arcelormittal.com/media/x/report.pdf")
     assert pages[0] == "https://cdn.arcelormittal.com/" and "https://corporate.arcelormittal.com/" in pages and "https://www.arcelormittal.com/" in pages
 
 
 def test_links_are_read_from_anchors_and_resolved(tmp_path):
     html = '<a href="/a.pdf">First</a> <a href="docs/b.pdf?x=1">Second <b>report</b></a> <a href="#top">skip</a> <a href="mailto:x@y.z">m</a>'
-    assert discover.extract_links(html, "https://example.com/sustainability/") == [
+    assert em.extract_links(html, "https://example.com/sustainability/") == [
         ("https://example.com/a.pdf", "First"), ("https://example.com/sustainability/docs/b.pdf?x=1", "Second report")]
 
 
@@ -127,6 +126,6 @@ def test_a_site_that_refuses_automated_access_is_reported_as_blocked_not_as_miss
         raise FetchError("The server answered HTTP 403.", 502)
 
     with pytest.raises(FetchError) as error:
-        discover.discover_report("https://www.example.com/a/Sustainability_Report_2024.pdf", "/tmp", get_page=refuse)
+        em.discover_report("https://www.example.com/a/Sustainability_Report_2024.pdf", "/tmp", get_page=refuse)
     assert error.value.status == 403
     assert "refuses automated access" in str(error.value) and "does not mean the report is unavailable" in str(error.value)

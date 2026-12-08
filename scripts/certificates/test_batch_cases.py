@@ -2,12 +2,12 @@
 from unittest import mock
 
 import pytest
+import extract_metadata as em
 
-import fetch
-from company import detect_company, host_label
-from dates import find_period
-from location import detect_location
-from report import _clean_title
+from extract_metadata import detect_company, host_label
+from extract_metadata import find_period
+from extract_metadata import detect_location
+from extract_metadata import _clean_title
 
 
 def loc(text, company="Acme Corporation", short="Acme", url=None):
@@ -113,8 +113,8 @@ def test_an_encoded_colon_is_retried_once_with_a_plain_colon():
         return resp
 
     import tempfile
-    with mock.patch("fetch.requests.Session.get", fake_get), mock.patch("fetch.check_url"), tempfile.TemporaryDirectory() as d:
-        path, info = fetch.download("https://assets.example.com/api/uuid%3Aabc/x.pdf", d)
+    with mock.patch("extract_metadata.requests.Session.get", fake_get), mock.patch("extract_metadata.check_url"), tempfile.TemporaryDirectory() as d:
+        path, info = em.download("https://assets.example.com/api/uuid%3Aabc/x.pdf", d)
     assert calls == ["https://assets.example.com/api/uuid%3Aabc/x.pdf", "https://assets.example.com/api/uuid:abc/x.pdf"]
     assert info["finalUrl"].endswith("uuid:abc/x.pdf")
 
@@ -134,18 +134,18 @@ def test_a_dropped_connection_is_retried(tmp_path):
         resp.__exit__ = lambda *a: None
         return resp
 
-    with mock.patch("fetch.requests.Session.get", flaky_get), mock.patch("fetch.check_url"), mock.patch("fetch.time.sleep") as nap:
-        path, info = fetch.download("https://example.com/a.pdf", tmp_path)
+    with mock.patch("extract_metadata.requests.Session.get", flaky_get), mock.patch("extract_metadata.check_url"), mock.patch("extract_metadata.time.sleep") as nap:
+        path, info = em.download("https://example.com/a.pdf", tmp_path)
     assert len(attempts) == 3 and nap.call_count == 2 and path.exists()
 
 
 def test_a_connection_that_never_recovers_fails_cleanly(tmp_path):
     import requests
 
-    with mock.patch("fetch.requests.Session.get", side_effect=requests.ConnectionError("down")), \
-         mock.patch("fetch.check_url"), mock.patch("fetch.time.sleep"):
-        with pytest.raises(fetch.FetchError) as error:
-            fetch.download("https://example.com/a.pdf", tmp_path)
+    with mock.patch("extract_metadata.requests.Session.get", side_effect=requests.ConnectionError("down")), \
+         mock.patch("extract_metadata.check_url"), mock.patch("extract_metadata.time.sleep"):
+        with pytest.raises(em.FetchError) as error:
+            em.download("https://example.com/a.pdf", tmp_path)
     assert error.value.status == 502 and "ConnectionError" in str(error.value)
 
 

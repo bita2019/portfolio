@@ -2,9 +2,9 @@ from datetime import date
 
 import pytest
 
-from dates import find_period, report_dates
-from location import detect_location
-from summary import summarize
+from extract_metadata import find_period, report_dates
+from extract_metadata import detect_location
+from extract_metadata import summarize
 
 
 def loc(texts, url=None, company=None, short=None):
@@ -142,3 +142,52 @@ def test_the_pdf_author_field_is_never_used():
         s = summarize({"kind": "document", "document": {**base, "author": author}})
         assert (s["authorOrIssuer"], s["authorOrIssuerRole"]) == ("MAT Foundry Group Limited", "issuer")
         assert not any("author" in n for n in s["notes"])
+
+
+@pytest.mark.parametrize("sentence,year,text,start,end", [
+    ("Reporting period: 1 January 2024 \u2013 31 December 2024", 2024, "1 January 2024 \u2013 31 December 2024", "2024-01-01", "2024-12-31"),
+    ("Reported period: 1 April 2023 to 31 March 2024", 2024, "1 April 2023 to 31 March 2024", "2023-04-01", "2024-03-31"),
+    ("Period covered: January 1 to December 31, 2024", 2024, "January 1 to December 31, 2024", "2024-01-01", "2024-12-31"),
+    ("Reporting cycle: 1 July 2023 - 30 June 2024", 2024, "1 July 2023 - 30 June 2024", "2023-07-01", "2024-06-30"),
+    ("Financial reporting period: 1 October 2023 to 30 September 2024", 2024, "1 October 2023 to 30 September 2024", "2023-10-01", "2024-09-30"),
+    ("Sustainability reporting period: 1 January to 31 December 2024", 2024, "1 January to 31 December 2024", "2024-01-01", "2024-12-31"),
+    ("Annual reporting period: January 1, 2024 to December 31, 2024", 2024, "January 1, 2024 to December 31, 2024", "2024-01-01", "2024-12-31"),
+    ("Reporting scope: the data cover 1 January 2024 through 31 December 2024", 2024, "1 January 2024 through 31 December 2024", "2024-01-01", "2024-12-31"),
+])
+def test_each_period_keyword_marks_a_date_range_as_the_reporting_period(sentence, year, text, start, end):
+    p = find_period([sentence], None, year)  # no "this report" wording: the keyword alone is enough
+    assert (p["periodText"], p["startDate"], p["endDate"], p["basis"]) == (text, start, end, "stated")
+
+
+@pytest.mark.parametrize("sentence,label", [
+    ("Reporting year: 2024", "Reporting year: 2024"), ("Year under review: 2024", "Year under review: 2024"),
+    ("Reporting cycle 2024", "Reporting cycle 2024"), ("Reported period: 2024", "Reported period: 2024"),
+    ("Annual reporting period 2024", "Annual reporting period 2024"), ("Financial year 2024", "Financial year 2024"),
+    ("Fiscal year 2024", "Fiscal year 2024"),
+])
+def test_a_year_given_after_a_period_keyword_is_a_label_without_dates(sentence, label):
+    p = find_period([sentence], None, 2024)
+    assert (p["periodText"], p["startDate"], p["endDate"]) == (label, None, None)
+
+
+def test_calendar_year_means_january_to_december():
+    p = find_period(["The reporting year is the 2024 calendar year."], None, 2024)
+    assert (p["periodText"], p["startDate"], p["endDate"]) == ("calendar year 2024", "2024-01-01", "2024-12-31")
+
+
+def test_for_the_year_or_period_ended_gives_an_end_date_only():
+    year = find_period(["For the year ended 31 December 2024 the Group reported results."], None, 2024)
+    assert (year["startDate"], year["endDate"], year["periodText"]) == (None, "2024-12-31", "year ended 31 December 2024")
+    period = find_period(["For the period ended 30 June 2024 the Group reported results."], None, 2024)
+    assert (period["startDate"], period["endDate"]) == (None, "2024-06-30")
+    # deriving a start is only possible for a year (12 months); a "period" has no known length
+    assert find_period(["For the year ended 31 December 2024 the Group reported."], None, 2024, derive_start=True)["startDate"] == "2024-01-01"
+    assert find_period(["For the period ended 30 June 2024 the Group reported."], None, 2024, derive_start=True)["startDate"] is None
+
+
+def test_the_keyword_table_says_what_each_phrase_indicates():
+    from extract_metadata import keyword_weight
+    assert keyword_weight("The reporting period is 2024")[1] == "period covered by the report"
+    assert keyword_weight("Year under review")[1] == "year being reported"
+    assert keyword_weight("for the period ended")[1] == "reporting period ending on the stated date"
+    assert keyword_weight("nothing relevant here") == (0, None)

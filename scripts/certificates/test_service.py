@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 from unittest import mock
 
 import pymupdf
+import extract_metadata as em
 import pytest
 
-import fetch
 import service
 from test_extract import GERMAN, TUV, make_pdf
 
@@ -53,7 +53,7 @@ def test_certificate_url_end_to_end(client, tmp_path, local_server):
 
 
 def test_validation_status_uses_dates():
-    from extract import extract_certificate
+    from extract_metadata import extract_certificate
     import tempfile, pathlib
 
     with tempfile.TemporaryDirectory() as d:
@@ -102,7 +102,7 @@ def test_non_pdf_and_missing_are_rejected(client, tmp_path, local_server):
 
 def test_size_limit(client, tmp_path, local_server, monkeypatch):
     make_pdf(tmp_path / "cert.pdf", TUV)
-    monkeypatch.setattr(fetch, "MAX_BYTES", 100)
+    monkeypatch.setattr(em, "MAX_BYTES", 100)
     assert client.post("/extract?detail=full", json={"url": f"{local_server}/cert.pdf"}).status_code == 413
 
 
@@ -130,13 +130,13 @@ def test_bad_request_body(client):
 def test_redirect_to_private_address_is_blocked(client):
     redirect = mock.Mock(is_redirect=True, status_code=302, headers={"Location": "http://169.254.169.254/latest"})
     redirect.close = lambda: None
-    real = fetch.socket.getaddrinfo
+    real = em.socket.getaddrinfo
 
     def resolve(host, *args, **kwargs):  # only the first hop pretends to be a public host
         return [(2, 1, 6, "", ("8.8.8.8", 443))] if host == "public.example" else real(host, *args, **kwargs)
 
-    with mock.patch("fetch.socket.getaddrinfo", side_effect=resolve), \
-         mock.patch("fetch.requests.Session.get", return_value=redirect):
+    with mock.patch("extract_metadata.socket.getaddrinfo", side_effect=resolve), \
+         mock.patch("extract_metadata.requests.Session.get", return_value=redirect):
         r = client.post("/extract?detail=full", json={"url": "https://public.example/a.pdf"})
     assert r.status_code == 403
 
@@ -146,7 +146,7 @@ def test_allowed_hosts(client, monkeypatch):
         monkeypatch.delenv(var, raising=False)  # no proxy: names are resolved locally
     monkeypatch.setenv("ALLOWED_HOSTS", "georgfischer.com")
     assert client.post("/extract?detail=full", json={"url": "https://evil.example/a.pdf"}).status_code == 403
-    with mock.patch("fetch.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("127.0.0.1", 443))]):
+    with mock.patch("extract_metadata.socket.getaddrinfo", return_value=[(2, 1, 6, "", ("127.0.0.1", 443))]):
         # allowed host name, but it resolves to loopback: still refused
         assert client.post("/extract?detail=full", json={"url": "https://www.georgfischer.com/a.pdf"}).status_code == 403
 
@@ -162,12 +162,12 @@ def test_proxied_environment_skips_local_dns_but_still_blocks_literals(monkeypat
     monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:9")
     monkeypatch.delenv("NO_PROXY", raising=False)
     monkeypatch.delenv("no_proxy", raising=False)
-    with mock.patch("fetch.socket.getaddrinfo", side_effect=OSError("no local DNS")) as dns:
-        fetch.check_url("https://www.example.com/a.pdf")  # name: left to the proxy, no local lookup
+    with mock.patch("extract_metadata.socket.getaddrinfo", side_effect=OSError("no local DNS")) as dns:
+        em.check_url("https://www.example.com/a.pdf")  # name: left to the proxy, no local lookup
         dns.assert_not_called()
         for bad in ("https://169.254.169.254/x", "https://10.0.0.1/x", "https://localhost/x", "https://db.internal/x"):
-            with pytest.raises(fetch.FetchError) as e:
-                fetch.check_url(bad)
+            with pytest.raises(em.FetchError) as e:
+                em.check_url(bad)
             assert e.value.status == 403
 
 
@@ -192,20 +192,20 @@ def _titled_pdf(path, metadata_title=None):
     ("Engineering a sustainable future 2024", "Engineering a sustainable future 2024", "pdf-metadata (also printed in the report)"),
 ])
 def test_title_selection(tmp_path, meta, expected, source):
-    from report import extract_document
+    from extract_metadata import extract_document
     d = extract_document(_titled_pdf(tmp_path / "t.pdf", meta))
     assert (d["title"], d["titleSource"]) == (expected, source)
     assert d["pdfTitle"] == meta
 
 
 def test_percent_encoded_name_with_stamped_date():
-    m = fetch.url_metadata("https://www.matfoundrygroup.com/res/Group%20ESG%20Report%202023%202024-12-17.pdf")
+    m = em.url_metadata("https://www.matfoundrygroup.com/res/Group%20ESG%20Report%202023%202024-12-17.pdf")
     assert m["fileName"] == "Group ESG Report 2023 2024-12-17.pdf"
     assert (m["year"], m["dateInName"], m["documentType"]) == (2023, "2024-12-17", "Group ESG Report")
 
 
 def test_default_powerpoint_title_and_slide_bookmarks_are_ignored(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     doc = pymupdf.open()
     page = doc.new_page()
@@ -241,7 +241,7 @@ def _scope_pdf(path, with_section=True):
 
 
 def test_scope_statement_period_framework_and_ghg(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     s = extract_document(_scope_pdf(tmp_path / "s.pdf"))["scope"]
     assert s["statement"]["page"] == 3 and s["statement"]["heading"] == "About this report"
@@ -252,14 +252,14 @@ def test_scope_statement_period_framework_and_ghg(tmp_path):
 
 
 def test_scope_is_empty_when_the_report_says_nothing(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     s = extract_document(_scope_pdf(tmp_path / "n.pdf", with_section=False))["scope"]
     assert s == {"statement": None, "reportingPeriod": None, "reportedAgainst": [], "ghgScopeMentions": None}
 
 
 def test_basis_for_preparation_with_hyphenated_line_breaks(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     doc = pymupdf.open()
     page = doc.new_page()
@@ -287,7 +287,7 @@ def test_default_response_is_the_short_record(client, tmp_path, local_server):
 
 
 def test_cover_title_split_into_blocks_is_joined(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     doc = pymupdf.open()
     page = doc.new_page()
@@ -300,7 +300,7 @@ def test_cover_title_split_into_blocks_is_joined(tmp_path):
 
 
 def test_year_printed_after_the_title_is_attached(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     doc = pymupdf.open()
     page = doc.new_page()
@@ -321,7 +321,7 @@ def _cover(path, pieces):
 
 
 def test_a_year_printed_in_pieces_is_joined_to_the_report_name(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     p = _cover(tmp_path / "s.pdf", [(40, 120, 90, "20"), (160, 120, 90, "24"), (40, 180, 20, "Expanded Sustainability Statement"),
                                      (40, 700, 8, "Stellantis")])
@@ -329,7 +329,7 @@ def test_a_year_printed_in_pieces_is_joined_to_the_report_name(tmp_path):
 
 
 def test_a_cover_slogan_gives_way_to_the_named_report_line(tmp_path):
-    from report import extract_document
+    from extract_metadata import extract_document
 
     named = _cover(tmp_path / "a.pdf", [(40, 120, 40, "Innovating for a safer future"), (40, 700, 9, "ArcelorMittal"),
                                         (40, 720, 9, "Sustainability Report 2024")])

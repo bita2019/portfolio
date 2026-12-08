@@ -10,7 +10,7 @@ from pymongo import MongoClient
 from pymongo.operations import SearchIndexModel
 
 from embed import MODEL, dimensions, embed
-from extract import embedding_text, extract_certificate
+from extract_metadata import embedding_text, extract_certificate
 
 INDEX = "certificates_vector"
 

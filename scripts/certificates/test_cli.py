@@ -4,7 +4,7 @@ import pymupdf
 from openpyxl import load_workbook
 
 import extract_metadata as cli
-from company import detect_company
+from extract_metadata import detect_company
 from test_extract import TUV, make_pdf
 
 

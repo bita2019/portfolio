@@ -16,9 +16,7 @@ from datetime import datetime
 
 from flask import Flask, jsonify, request
 
-from analyze import looks_like_certificate, process, validate_certificate, validate_document  # noqa: F401
-from fetch import FetchError, check_url
-from summary import summarize
+from extract_metadata import FetchError, check_url, looks_like_certificate, process, summarize, validate_certificate, validate_document  # noqa: F401
 
 app = Flask(__name__)
 app.json.sort_keys = False

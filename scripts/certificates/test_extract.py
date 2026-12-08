@@ -5,7 +5,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from extract import embedding_text, extract_certificate
+from extract_metadata import embedding_text, extract_certificate
 
 
 def make_pdf(path: Path, lines: list[str]) -> Path:
