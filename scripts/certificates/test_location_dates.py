@@ -191,3 +191,26 @@ def test_the_keyword_table_says_what_each_phrase_indicates():
     assert keyword_weight("Year under review")[1] == "year being reported"
     assert keyword_weight("for the period ended")[1] == "reporting period ending on the stated date"
     assert keyword_weight("nothing relevant here") == (0, None)
+
+
+AUDITOR = "Independent limited assurance report: for the period ended 31 December 2024, nothing has come to our attention that the Sustainability Statement is misstated. "
+
+
+@pytest.mark.parametrize("statement,expected", [
+    # Georg Fischer / UFI / Toyota: the scope statement must beat an auditor's "year / period ended" sentence
+    ("This statement encompasses the period from 1 January to 31 December 2024, aligning with the Annual Report.", ("2024-01-01", "2024-12-31")),
+    ("Covering the same period as the consolidated financial statements, from 1 January to 31 December 2024, this report includes the main operations.", ("2024-01-01", "2024-12-31")),
+    ("Reporting period: April 1, 2023 to March 31, 2024. Period covered in this chapter: April 1, 2023 to March 31, 2024.", ("2023-04-01", "2024-03-31")),
+])
+def test_a_stated_range_beats_an_auditors_period_ended_sentence(statement, expected):
+    year = int(expected[1][:4])
+    for text in (AUDITOR + statement, statement + " " + AUDITOR):
+        p = find_period([text], None, year)
+        assert (p["startDate"], p["endDate"]) == expected, text[:60]
+
+
+def test_the_full_range_beats_whole_months_when_both_are_stated():
+    nissan = ("Period covered: The report covers fiscal 2023 (April 2023 to March 2024). "
+              "Nissan has prepared this report in accordance with the GRI Standards for the period April 1, 2023 through March 31, 2024.")
+    p = find_period([nissan], None, 2024)
+    assert (p["periodText"], p["startDate"], p["endDate"], p["basis"]) == ("April 1, 2023 through March 31, 2024", "2023-04-01", "2024-03-31", "stated")

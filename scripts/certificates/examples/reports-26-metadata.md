@@ -1,17 +1,17 @@
 # Report metadata
 
-Generated 2026-11-26 20:21 UTC by `extract_metadata.py`. 26 of 26 PDFs were read.
+Generated 2026-12-08 20:36 UTC by `extract_metadata.py`. 26 of 26 PDFs were read.
 
 | # | Company name | Country | City | Author or issuer | Title of report | Reporting period | Start date | End date |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Georg Fischer AG | Switzerland | Schaffhausen | Georg Fischer AG (issuer) | Sustainability Statement | January 1, 2024, to December 31, 2024 | 2024-01-01 | 2024-12-31 |
+| 1 | Georg Fischer AG | Switzerland | Schaffhausen | Georg Fischer AG (issuer) | Sustainability Statement | period ended 31 December 2024 | — | 2024-12-31 |
 | 2 | Fonderie Ariotti SpA | Italy | Adro | Fonderie Ariotti SpA (issuer) | 2024 Sustainability report | — | — | — |
 | 3 | Waupaca Foundry Inc. | United States | Waupaca | Waupaca Foundry Inc. (issuer) | Sustainability Report 2024 | April 1, 2024 - March 31, 2025 | 2024-04-01 | 2025-03-31 |
 | 4 | Castings PLC | United Kingdom | Brownhills | Castings PLC (issuer) | Engineering a sustainable future 2024 | year to 31 March 2024 | — | 2024-03-31 |
 | 5 | Baettr | Denmark | Lem | Baettr (issuer) | Sustainability Report 2023 | January 1 to December 31, 2023 | 2023-01-01 | 2023-12-31 |
 | 6 | MAT Foundry Group Limited | United Kingdom | Poole | MAT Foundry Group Limited (issuer) | ANNUAL ESG REPORT 2023 | FY2023 | — | — |
-| 7 | Feintool International Holding AG | Switzerland | Lyss | Feintool International Holding AG (issuer) | SUSTAINABILITY REPORT 2024 | January 1, 2024, to December 31, 2024 | 2024-01-01 | 2024-12-31 |
-| 8 | UFI Filters S.p.A. | Italy | Nogarole Rocca | UFI Filters S.p.A. (issuer) | SUSTAINABILITY REPORT 2024 | 1 January to 31 December 2024 | 2024-01-01 | 2024-12-31 |
+| 7 | Feintool International Holding AG | Switzerland | Lyss | Feintool International Holding AG (issuer) | SUSTAINABILITY REPORT 2024 | 01.01.2024 to 31.12.2024 | 2024-01-01 | 2024-12-31 |
+| 8 | UFI Filters S.p.A. | Italy | Nogarole Rocca | UFI Filters S.p.A. (issuer) | SUSTAINABILITY REPORT 2024 | year ended on December 31st, 2024 | — | 2024-12-31 |
 | 9 | KONGSBERG AUTOMOTIVE ASA | Norway | KONGSBERG | KONGSBERG AUTOMOTIVE ASA (issuer) | SUSTAINABILITY REPORT | January 1 to December 31, 2023 | 2023-01-01 | 2023-12-31 |
 | 10 | ADR Axles | Italy | Uboldo Varese | ADR Axles (issuer) | ADR GROUP SUSTAINABILITY REPORT Y2024 | — | — | — |
 | 11 | BORG Automotive Group | Denmark | Silkeborg | BORG Automotive Group (issuer) | ESG REPORT 2024 | 2024 FINANCIAL YEAR | — | — |
@@ -27,13 +27,14 @@ Generated 2026-11-26 20:21 UTC by `extract_metadata.py`. 26 of 26 PDFs were read
 | 21 | Makita Corporation | Japan | Anjo | Makita Corporation (issuer) | Environmental Report 2024 | April 1, 2023, to March 31, 2024 | 2023-04-01 | 2024-03-31 |
 | 22 | Volkswagen Group | — | — | Volkswagen Group (issuer) | Sustainability Report | reporting year 2024 | — | — |
 | 23 | Stellantis N.V. | Netherlands | Hoofddorp | Stellantis N.V. (issuer) | 2024 Expanded Sustainability Statement | year ended December 31, 2024 | — | 2024-12-31 |
-| 24 | Toyota Motor Corporation | Japan | Toyota City | Toyota Motor Corporation (issuer) | Sustainability Data Book | April 1, 2023 to March 31, 2024 | 2023-04-01 | 2024-03-31 |
+| 24 | Toyota Motor Corporation | Japan | Toyota City | Toyota Motor Corporation (issuer) | Sustainability Data Book | year ended March 31, 2024 | — | 2024-03-31 |
 | 25 | General Motors Company | United States | Detroit | General Motors Company (issuer) | 2023 Sustainability Report Journey to Zero | year ended December 31, 2023 | — | 2023-12-31 |
-| 26 | Nissan Motor Corporation | Japan | Yokohama | Nissan Motor Corporation (issuer) | Sustainability data book 2024 | April 1, 2023 through March 31, 2024 | 2023-04-01 | 2024-03-31 |
+| 26 | Nissan Motor Corporation | Japan | Yokohama | Nissan Motor Corporation (issuer) | Sustainability data book 2024 | April 2023 to March 2024 | 2023-04-01 | 2024-03-31 |
 
 ## Sources and notes
 
 1. `https://www.georgfischer.com/content/dam/commonassets/corp/documents/reports/annual-report/annual-report-2024/en/sustainability-statement-2024-en.pdf?utm_source=chatgpt.com`
+   - start date not stated: the report gives only a year end ("period ended 31 December 2024")
 2. `https://www.fonderieariotti.com/wp-content/uploads/Doc-04-03-EN-Report-sostenibilita-2024.pdf`
    - start and end date not stated in the report
 3. `https://waupacafoundry.com/getContentAsset/409f4a47-548b-4e10-9c93-6215810e3015/53ffd608-340f-457b-b656-6b8cc0000bd4/WF_Sustainability_Report_2024_web_FNL-(1).pdf?language=en-US` (requested: `https://waupacafoundry.com/getmedia/31421a40-9111-4b3e-abcd-078849f3014c/WF_Sustainability_Report_2024_web_FNL.pdf`)
@@ -45,6 +46,7 @@ Generated 2026-11-26 20:21 UTC by `extract_metadata.py`. 26 of 26 PDFs were read
    - start and end date not stated in the report
 7. `https://www.feintool.com/wp-content/uploads/2025/05/FEI_001-NHB-2024_EN.pdf_web.pdf`
 8. `https://www.ufifilters.com/wp-content/uploads/downloads/pdfs/Sustainability_Report_2024/UFI_Sustainability_Report_2024.pdf`
+   - start date not stated: the report gives only a year end ("year ended on December 31st, 2024")
 9. `https://www.kongsbergautomotive.com/globalassets/investor-relations/ir-downloads/sustainability-reports/ka_sustainability_report_2023.pdf`
 10. `https://www.adraxles.com/gallery/adr-group-sustainability-report-2024def.pdf`
    - start and end date not stated in the report
@@ -79,9 +81,11 @@ Generated 2026-11-26 20:21 UTC by `extract_metadata.py`. 26 of 26 PDFs were read
    - read from the PDF file supplied; url is the address it was published at
    - start date not stated: the report gives only a year end ("year ended December 31, 2024")
 24. `https://global.toyota/pages/global_toyota/sustainability/report/sdb/sdb24_en.pdf`
+   - start date not stated: the report gives only a year end ("year ended March 31, 2024")
 25. `https://www.gm.com/content/dam/company/docs/us/en/gmcom/company/GM_2023_SR.pdf`
    - start date not stated: the report gives only a year end ("year ended December 31, 2023")
 26. `https://www.nissan-global.com/EN/SUSTAINABILITY/LIBRARY/SR/2024/ASSETS/PDF/DB24_E_All.pdf`
    - company name: medium confidence (content)
+   - dates are the first and last day of the months the report names ("April 2023 to March 2024")
 
 Reporting period is the period as written in the report. Start and end dates are given only when the report states them; an empty date means it is not stated. A note explains anything missing.

@@ -503,7 +503,8 @@ OTHER = re.compile(
     r"survey|insurance|results\s+cover|joint\s+venture",
     re.I,
 )
-KIND_BONUS = {"range": 4, "calendar": 3, "months": 2, "year_to": 2, "label": 0}
+# a full dated range says more than a calendar year, which says more than whole months or an end date alone, whatever the keywords around it
+KIND_BONUS = {"range": 6, "calendar": 4, "months": 2, "year_to": 2, "label": 0}
 
 # The words reports use to point at the period they cover, what each one indicates, and how strongly it says "this sentence
 # states the reporting period" (a date range in a sentence with a weight of 5 or more is accepted without any other sign).
@@ -533,9 +534,10 @@ KEYWORD_YEAR = re.compile(
 )
 
 
-def keyword_weight(sentence: str) -> tuple[int, str | None]:
-    """The strongest period keyword in the sentence and what it indicates."""
-    hits = [(weight, meaning) for rx, meaning, weight in _KEYWORDS if rx.search(sentence)]
+def keyword_weight(sentence: str, skip_ended: bool = False) -> tuple[int, str | None]:
+    """The strongest period keyword in the sentence and what it indicates (skip_ended leaves out "for the year/period ended",
+    which for an end-date phrase is the pattern itself and must not be counted twice)."""
+    hits = [(weight, meaning) for rx, meaning, weight in _KEYWORDS if rx.search(sentence) and not (skip_ended and "ended" in rx.pattern)]
     return max(hits, default=(0, None))
 
 
@@ -659,7 +661,8 @@ def find_period(texts: list[str], scope_statement: str | None, reporting_year: i
         kw, indicates = keyword_weight(ctx)
         if c["kind"] != "label" and not (selfref or c["from_statement"] or kw >= 5):
             continue  # a date range that is not about the report (a survey, a subsidiary, a footnote)
-        score = KIND_BONUS[c["kind"]] + (6 if selfref else 0) + (3 if c["from_statement"] else 0) + (2 if COVER.search(ctx) else 0) + kw
+        rank_kw = keyword_weight(ctx, skip_ended=c["kind"] == "year_to")[0]  # the keyword helps decide; it does not outweigh the kind of period
+        score = KIND_BONUS[c["kind"]] + (6 if selfref else 0) + (3 if c["from_statement"] else 0) + (2 if COVER.search(ctx) else 0) + min(rank_kw, 3)
         score -= 4 if OTHER.search(near) else 0
         if reporting_year is not None and year == reporting_year:
             score += 2
