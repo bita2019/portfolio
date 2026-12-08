@@ -10,12 +10,10 @@
     "authorOrIssuer": "Georg Fischer AG",
     "authorOrIssuerRole": "issuer",
     "reportTitle": "Sustainability Statement",
-    "reportingPeriod": "period ended 31 December 2024",
-    "startDate": null,
+    "reportingPeriod": "January 1, 2024, to December 31, 2024",
+    "startDate": "2024-01-01",
     "endDate": "2024-12-31",
-    "notes": [
-      "start date not stated: the report gives only a year end (\"period ended 31 December 2024\")"
-    ]
+    "notes": []
   },
   {
     "url": "https://www.fonderieariotti.com/wp-content/uploads/Doc-04-03-EN-Report-sostenibilita-2024.pdf",
@@ -132,12 +130,10 @@
     "authorOrIssuer": "UFI Filters S.p.A.",
     "authorOrIssuerRole": "issuer",
     "reportTitle": "SUSTAINABILITY REPORT 2024",
-    "reportingPeriod": "year ended on December 31st, 2024",
-    "startDate": null,
+    "reportingPeriod": "1 January to 31 December 2024",
+    "startDate": "2024-01-01",
     "endDate": "2024-12-31",
-    "notes": [
-      "start date not stated: the report gives only a year end (\"year ended on December 31st, 2024\")"
-    ]
+    "notes": []
   },
   {
     "url": "https://www.kongsbergautomotive.com/globalassets/investor-relations/ir-downloads/sustainability-reports/ka_sustainability_report_2023.pdf",
@@ -419,12 +415,10 @@
     "authorOrIssuer": "Toyota Motor Corporation",
     "authorOrIssuerRole": "issuer",
     "reportTitle": "Sustainability Data Book",
-    "reportingPeriod": "year ended March 31, 2024",
-    "startDate": null,
+    "reportingPeriod": "April 1, 2023 to March 31, 2024",
+    "startDate": "2023-04-01",
     "endDate": "2024-03-31",
-    "notes": [
-      "start date not stated: the report gives only a year end (\"year ended March 31, 2024\")"
-    ]
+    "notes": []
   },
   {
     "url": "https://www.gm.com/content/dam/company/docs/us/en/gmcom/company/GM_2023_SR.pdf",
@@ -455,12 +449,11 @@
     "authorOrIssuer": "Nissan Motor Corporation",
     "authorOrIssuerRole": "issuer",
     "reportTitle": "Sustainability data book 2024",
-    "reportingPeriod": "April 2023 to March 2024",
+    "reportingPeriod": "April 1, 2023 to March 31, 2024",
     "startDate": "2023-04-01",
     "endDate": "2024-03-31",
     "notes": [
-      "company name: medium confidence (content)",
-      "dates are the first and last day of the months the report names (\"April 2023 to March 2024\")"
+      "company name: medium confidence (content)"
     ]
   }
 ]

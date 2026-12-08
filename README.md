@@ -18,6 +18,8 @@ Ingest is idempotent (keyed on the file's SHA-256) and creates the `certificates
 
 ### Extract metadata from many PDFs on your own machine
 
+All the extraction code is one file, `scripts/certificates/extract_metadata.py` (ten numbered sections: download, find-on-website, dates, company, location, certificates, report, summary, pipeline, outputs and command line).
+
 ```
 pip install -r scripts/certificates/requirements-extract.txt
 cd scripts/certificates
