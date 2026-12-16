@@ -1,5 +1,6 @@
 from datetime import date
 
+import pymupdf
 import pytest
 
 from extract_metadata import find_period, report_dates
@@ -214,3 +215,44 @@ def test_the_full_range_beats_whole_months_when_both_are_stated():
               "Nissan has prepared this report in accordance with the GRI Standards for the period April 1, 2023 through March 31, 2024.")
     p = find_period([nissan], None, 2024)
     assert (p["periodText"], p["startDate"], p["endDate"], p["basis"]) == ("April 1, 2023 through March 31, 2024", "2023-04-01", "2024-03-31", "stated")
+
+
+def test_a_report_for_one_year_with_no_stated_period_gets_that_year_but_no_dates():
+    from extract_metadata import year_only_period
+    text = "2024 Sustainability report. " + "In 2024 we reduced emissions; 2024 data. " * 6 + "In 2023 the figure was higher. "
+    p = year_only_period([text], 2024)
+    assert (p["periodText"], p["startDate"], p["endDate"], p["basis"]) == ("2024", None, None, "reporting year only")
+    assert "mentioned" in p["text"]
+
+
+def test_the_report_year_needs_enough_agreeing_evidence():
+    from extract_metadata import year_only_period
+    assert year_only_period(["In 2024 we grew. Before, in 2023, 2023 and 2023 and 2023 we also grew; 2023 again."], 2024) is None  # another year is more frequent
+    assert year_only_period(["Annual figures for 2024."], 2024) is None  # one mention is not enough
+    assert year_only_period([], 2024) is None and year_only_period(["2024 " * 9], None) is None
+    # the file name is a second witness, so fewer mentions are enough
+    assert year_only_period(["Results 2024. In 2024 we grew; 2024 targets."], 2024, "https://x.example/a/Report-sostenibilita-2024.pdf")["periodText"] == "2024"
+    assert year_only_period(["Results 2024. In 2024 we grew; 2024 targets."], 2024, "https://x.example/a/report.pdf") is None
+
+
+def test_a_stated_period_always_wins_over_the_year_only_fallback(tmp_path):
+    from extract_metadata import extract_document
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((50, 80), "ESG Report 2024", fontsize=30)
+    page.insert_text((50, 140), "This report covers the period from 1 April 2024 to 31 March 2025. " + "2024 " * 10, fontsize=7)
+    doc.save(tmp_path / "w.pdf")
+    d = extract_document(tmp_path / "w.pdf")
+    assert (d["dates"]["startDate"], d["dates"]["endDate"]) == ("2024-04-01", "2025-03-31")
+
+
+def test_the_year_only_period_is_noted_in_the_short_record(tmp_path):
+    from extract_metadata import extract_one
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((50, 80), "2024 Sustainability report", fontsize=30)
+    page.insert_text((50, 140), "Fonderie Ariotti SpA. " + "In 2024 we produced castings; 2024 data. " * 5, fontsize=7)
+    doc.save(tmp_path / "a-2024.pdf")
+    e = extract_one("file", str(tmp_path / "a-2024.pdf"))
+    assert (e["reportingPeriod"], e["startDate"], e["endDate"]) == ("2024", None, None)
+    assert any("report's year only" in n for n in e["notes"])

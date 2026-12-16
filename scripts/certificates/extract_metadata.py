@@ -688,6 +688,26 @@ def find_period(texts: list[str], scope_statement: str | None, reporting_year: i
             "endDate": best["end"].isoformat(), "basis": basis, "text": best["text"]}
 
 
+def year_only_period(texts: list[str], reporting_year: int | None, url: str | None = None) -> dict | None:
+    """A report that states no dated period can still be plainly "the 2024 report": the year is on its cover (reporting_year),
+    often in its file name, and recurs through the text and its chart and table titles. Then the reporting period is that year.
+    Only the year is given: no start or end date is made up from it. Returns None when the evidence is thin or the years disagree."""
+    if not reporting_year:
+        return None
+    full = unbreak("\n".join(texts))
+    counts = Counter(int(y) for y in re.findall(r"(?<![\d.,/-])(20[0-3]\d)(?!\d|[.,]\d)", full))
+    mentions = counts[reporting_year]
+    rivals = max((n for y, n in counts.items() if y != reporting_year), default=0)
+    in_file_name = bool(url) and hint_from(url)["year"] == reporting_year
+    # the year must be at least as frequent as any other year (a 2024 report also mentions 2023 for comparison), and either
+    # recur a lot or be in the file name as well
+    if mentions >= rivals and (mentions >= 5 or (in_file_name and mentions >= 3)):
+        where = "in the title" + (", in the file name" if in_file_name else "") + f" and mentioned {mentions} times"
+        return {"periodText": str(reporting_year), "startDate": None, "endDate": None, "basis": "reporting year only",
+                "text": f"{reporting_year}: {where}"}
+    return None
+
+
 def report_dates(texts: list[str], scope_statement: str | None, reporting_year: int | None = None, derive_start: bool = False) -> dict:
     period = find_period(texts, scope_statement, reporting_year, derive_start=derive_start)
     return {k: period[k] for k in ("startDate", "endDate", "basis", "text")}
@@ -1405,10 +1425,12 @@ def _scope_statement(pages: list[str]) -> dict | None:
     return None
 
 
-def _scope(pages: list[str], reporting_year: int | None = None, derive_start: bool = False) -> dict:
+def _scope(pages: list[str], reporting_year: int | None = None, derive_start: bool = False, url: str | None = None) -> dict:
     full = "\n".join(pages)
     statement = _scope_statement(pages)
     period = find_period(pages, statement["text"] if statement else None, reporting_year, derive_start=derive_start)
+    if period["periodText"] is None and period["endDate"] is None:  # nothing stated: fall back to the report's own year
+        period = {**period, **(year_only_period(pages, reporting_year, url) or {})}
     approach, seen = [], set()
     for m in APPROACH.finditer(full):
         item = (m.group(2).upper() if m.group(2).lower() != "ghg protocol" else "GHG Protocol", m.group(1).lower())
@@ -1569,7 +1591,7 @@ def extract_document(path: str | Path, url: str | None = None, derive_start: boo
     title = _clean_title(title)
 
     company = detect_company(url, texts)
-    scope = _scope(texts, int(year.group(1)) if year else None, derive_start)
+    scope = _scope(texts, int(year.group(1)) if year else None, derive_start, url)
     period = scope.pop("_period")
 
     return {
@@ -1648,6 +1670,8 @@ def summarize(full: dict) -> dict:
         notes.append(f"dates are the calendar year the report names (\"{dates['text']}\"): 1 January to 31 December")
     elif basis == "stated (whole months)":
         notes.append(f"dates are the first and last day of the months the report names (\"{dates['text']}\")")
+    elif basis == "reporting year only":
+        notes.append(f"reporting period is the report's year only ({dates['text']}); the report states no start or end date")
     elif dates["startDate"] is None:
         notes.append("start and end date " + basis)
     if not d["titleSource"].startswith(("pdf-metadata", "first-page-heading")):
@@ -1891,7 +1915,9 @@ def to_xlsx(entries: list[dict], path: Path) -> None:
         ("PDFs read", f'=COUNTIF(Metadata!{status}2:{status}2000,"read")'),
         ("PDFs not read", f'=COUNTIF(Metadata!{status}2:{status}2000,"not read")'),
         ("Author / issuer", "'author' = the author named in the PDF; 'issuer' = the company (or, for certificates, the certification body) that published it."),
-        ("Reporting period", "The period as written in the report (for example 'April 1, 2024 - March 31, 2025' or 'FY2023'). Empty if the report does not state one."),
+        ("Reporting period", "The period as written in the report (for example 'April 1, 2024 - March 31, 2025' or 'FY2023'). If the report states no period but is plainly for one year "
+         "(the year is in its title and recurs through the text, and is at least as frequent as any other year), that year is given (for example '2024') "
+         "and the Notes column says so; no start or end date is derived from it. Otherwise empty."),
         ("Start / end date", "Taken from the report. Filled when it gives (1) a full range with both dates, (2) whole months (April 2022 to March 2023 = 1 April 2022 to 31 March 2023), "
          "or (3) a named calendar year (1 January to 31 December). (2) and (3) are noted in the Notes column. A report that states only a year end "
          "('year ended 31 December 2023') gets an end date and NO start date. Nothing else is inferred; an empty date means the report does not state it."),
