@@ -1,11 +1,11 @@
 # Report metadata
 
-Generated 2026-12-08 20:39 UTC by `extract_metadata.py`. 26 of 26 PDFs were read.
+Generated 2026-12-16 21:45 UTC by `extract_metadata.py`. 26 of 26 PDFs were read.
 
 | # | Company name | Country | City | Author or issuer | Title of report | Reporting period | Start date | End date |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Georg Fischer AG | Switzerland | Schaffhausen | Georg Fischer AG (issuer) | Sustainability Statement | January 1, 2024, to December 31, 2024 | 2024-01-01 | 2024-12-31 |
-| 2 | Fonderie Ariotti SpA | Italy | Adro | Fonderie Ariotti SpA (issuer) | 2024 Sustainability report | — | — | — |
+| 2 | Fonderie Ariotti SpA | Italy | Adro | Fonderie Ariotti SpA (issuer) | 2024 Sustainability report | 2024 | — | — |
 | 3 | Waupaca Foundry Inc. | United States | Waupaca | Waupaca Foundry Inc. (issuer) | Sustainability Report 2024 | April 1, 2024 - March 31, 2025 | 2024-04-01 | 2025-03-31 |
 | 4 | Castings PLC | United Kingdom | Brownhills | Castings PLC (issuer) | Engineering a sustainable future 2024 | year to 31 March 2024 | — | 2024-03-31 |
 | 5 | Baettr | Denmark | Lem | Baettr (issuer) | Sustainability Report 2023 | January 1 to December 31, 2023 | 2023-01-01 | 2023-12-31 |
@@ -13,7 +13,7 @@ Generated 2026-12-08 20:39 UTC by `extract_metadata.py`. 26 of 26 PDFs were read
 | 7 | Feintool International Holding AG | Switzerland | Lyss | Feintool International Holding AG (issuer) | SUSTAINABILITY REPORT 2024 | 01.01.2024 to 31.12.2024 | 2024-01-01 | 2024-12-31 |
 | 8 | UFI Filters S.p.A. | Italy | Nogarole Rocca | UFI Filters S.p.A. (issuer) | SUSTAINABILITY REPORT 2024 | 1 January to 31 December 2024 | 2024-01-01 | 2024-12-31 |
 | 9 | KONGSBERG AUTOMOTIVE ASA | Norway | KONGSBERG | KONGSBERG AUTOMOTIVE ASA (issuer) | SUSTAINABILITY REPORT | January 1 to December 31, 2023 | 2023-01-01 | 2023-12-31 |
-| 10 | ADR Axles | Italy | Uboldo Varese | ADR Axles (issuer) | ADR GROUP SUSTAINABILITY REPORT Y2024 | — | — | — |
+| 10 | ADR Axles | Italy | Uboldo Varese | ADR Axles (issuer) | ADR GROUP SUSTAINABILITY REPORT Y2024 | 2024 | — | — |
 | 11 | BORG Automotive Group | Denmark | Silkeborg | BORG Automotive Group (issuer) | ESG REPORT 2024 | 2024 FINANCIAL YEAR | — | — |
 | 12 | ArcelorMittal S.A. | Luxembourg | Luxembourg | ArcelorMittal S.A. (issuer) | Sustainability Report 2024 | 1 January 2024 to 31 December 2024 | 2024-01-01 | 2024-12-31 |
 | 13 | Nippon Steel Corporation | Japan | Tokyo | Nippon Steel Corporation (issuer) | 日本製鉄株式会社 サステナビリティレポート2023 英語版 | April 2022 to March 2023 | 2022-04-01 | 2023-03-31 |
@@ -35,7 +35,7 @@ Generated 2026-12-08 20:39 UTC by `extract_metadata.py`. 26 of 26 PDFs were read
 
 1. `https://www.georgfischer.com/content/dam/commonassets/corp/documents/reports/annual-report/annual-report-2024/en/sustainability-statement-2024-en.pdf?utm_source=chatgpt.com`
 2. `https://www.fonderieariotti.com/wp-content/uploads/Doc-04-03-EN-Report-sostenibilita-2024.pdf`
-   - start and end date not stated in the report
+   - reporting period is the report's year only (2024: in the title, in the file name and mentioned 49 times); the report states no start or end date
 3. `https://waupacafoundry.com/getContentAsset/409f4a47-548b-4e10-9c93-6215810e3015/53ffd608-340f-457b-b656-6b8cc0000bd4/WF_Sustainability_Report_2024_web_FNL-(1).pdf?language=en-US` (requested: `https://waupacafoundry.com/getmedia/31421a40-9111-4b3e-abcd-078849f3014c/WF_Sustainability_Report_2024_web_FNL.pdf`)
    - the link given did not work (The URL did not return a PDF (got text/html titled "Page Not Found"). The link may be broken or moved); the report was found on the company's website: https://waupacafoundry.com/getContentAsset/409f4a47-548b-4e10-9c93-6215810e3015/53ffd608-340f-457b-b656-6b8cc0000bd4/WF_Sustainability_Report_2024_web_FNL-(1).pdf?language=en-US
 4. `https://castings.plc.uk/media/q4fdrmg3/castings-plc-sustainability-report-2024-interactive.pdf`
@@ -47,7 +47,7 @@ Generated 2026-12-08 20:39 UTC by `extract_metadata.py`. 26 of 26 PDFs were read
 8. `https://www.ufifilters.com/wp-content/uploads/downloads/pdfs/Sustainability_Report_2024/UFI_Sustainability_Report_2024.pdf`
 9. `https://www.kongsbergautomotive.com/globalassets/investor-relations/ir-downloads/sustainability-reports/ka_sustainability_report_2023.pdf`
 10. `https://www.adraxles.com/gallery/adr-group-sustainability-report-2024def.pdf`
-   - start and end date not stated in the report
+   - reporting period is the report's year only (2024: in the title, in the file name and mentioned 104 times); the report states no start or end date
 11. `https://borgautomotive-group.com/media/e5smim2i/esg-report-2024.pdf`
    - start and end date not stated in the report
 12. `https://cdn.arcelormittal.com/media/tftkqzrq/2024-sustainability-report.pdf`

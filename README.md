@@ -52,7 +52,7 @@ extractor found (frameworks, outline, scope statement, company candidates, valid
 ("April 2022 to March 2023" is read as 1 April 2022 to 31 March 2023), or a named calendar year (1 January to 31 December); the last
 two are marked in `notes`. A report that states only a year end ("year ended 31 December 2023") gets an `endDate` and **no** `startDate`;
 `--derive-year-start` assumes the year began a year earlier and says so in `notes`. A year label such as "FY2024" gives no dates.
-`reportingPeriod` is the period text as written, for example `April 1, 2024 - March 31, 2025`.
+`reportingPeriod` is the period text as written, for example `April 1, 2024 - March 31, 2025`. If a report states no period but is plainly for one year (the year is in its title and file name and recurs through the text, at least as often as any other year), `reportingPeriod` is that year, for example `2024`; no dates are derived from it and `notes` says so.
 For a certificate the fields are the holder, its address, the certification body, the standard and the validity dates.
 
 The service downloads caller-supplied URLs, so it only follows http(s) on ports 80/443, re-checks every redirect, refuses hosts that
